@@ -6,38 +6,8 @@
   const hasGsap = !!(window.gsap && window.ScrollTrigger);
   const body = document.body;
 
-  /* ---------- London skyline (as on the KKaur trailer), drawn as SVG ---------- */
-  function skylineSVG() {
-    const W = 1600, G = 250; let seed = 7;
-    const rnd = (a, b) => { seed = (seed * 9301 + 49297) % 233280; return a + Math.floor(seed / 233280 * (b - a + 1)); };
-    const bg = [], lm = [];
-    for (let x = 0; x < W;) { const w = rnd(26, 60), h = rnd(40, 120); bg.push(`<rect x="${x}" y="${G - h}" width="${Math.min(w, W - x)}" height="${h}"/>`); x += w + rnd(2, 10); }
-    const g = inner => lm.push(`<g class="lm">${inner}</g>`);
-    // The Shard
-    g(`<path d="M110 ${G} 158 18 206 ${G}z"/><path d="M158 18 156 4 160 4z"/>`);
-    // London Eye
-    { const cx = 330, cy = 128, R = 96; let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="${R - 10}" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
-      for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; s += `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(a)).toFixed(1)}" y2="${(cy + R * Math.sin(a)).toFixed(1)}" stroke="currentColor" stroke-width="1.4"/><circle cx="${(cx + (R + 6) * Math.cos(a)).toFixed(1)}" cy="${(cy + (R + 6) * Math.sin(a)).toFixed(1)}" r="5"/>`; }
-      s += `<circle cx="${cx}" cy="${cy}" r="9"/><path d="M${cx} ${cy} ${cx - 46} ${G} ${cx - 36} ${G} ${cx} ${cy + 24} ${cx + 36} ${G} ${cx + 46} ${G}z"/>`; g(s); }
-    // Tower Bridge
-    { let s = ''; for (const tx of [480, 600]) { s += `<rect x="${tx}" y="92" width="34" height="${G - 92}"/><path d="M${tx - 4} 94 ${tx + 17} 46 ${tx + 38} 94z"/><path d="M${tx - 2} 96 ${tx + 2} 74 ${tx + 6} 96z"/><path d="M${tx + 28} 96 ${tx + 32} 74 ${tx + 36} 96z"/>`; }
-      s += `<rect x="514" y="104" width="86" height="7"/><rect x="514" y="116" width="86" height="4"/><path d="M514 196 Q557 160 600 196" fill="none" stroke="currentColor" stroke-width="6"/><path d="M440 ${G - 30} Q460 150 480 140 M634 140 Q654 150 674 ${G - 30}" fill="none" stroke="currentColor" stroke-width="3"/>`; g(s); }
-    // Elizabeth Tower + Parliament
-    { let s = `<rect x="760" y="70" width="40" height="${G - 70}"/><rect x="754" y="66" width="52" height="58"/><circle cx="780" cy="95" r="16" fill="none" stroke="var(--clockbg,#0b0b0b)" stroke-width="3"/><path d="M756 66 780 14 804 66z"/><path d="M778 14 780 -2 782 14z"/>`;
-      let i = 0; for (let px = 810; px < 960; px += 22, i++) { const h = i % 3 ? 120 : 150; s += `<rect x="${px}" y="${G - h}" width="18" height="${h}"/><path d="M${px} ${G - h} ${px + 9} ${G - h - 22} ${px + 18} ${G - h}z"/>`; }
-      s += `<rect x="960" y="40" width="44" height="${G - 40}"/><path d="M958 40 982 8 1006 40z"/>`; g(s); }
-    // St Paul's
-    g(`<rect x="1040" y="150" width="120" height="${G - 150}"/><path d="M1060 150 A40 46 0 0 1 1140 150z"/><rect x="1093" y="86" width="14" height="22"/><path d="M1094 86 1100 64 1106 86z"/>`);
-    // Gherkin
-    g(`<path d="M1230 ${G} C1196 170 1200 70 1262 26 C1324 70 1328 170 1294 ${G}z"/>`);
-    // Walkie-Talkie, Cheesegrater
-    g(`<path d="M1370 ${G} 1366 92 1440 72 1440 ${G}z"/>`);
-    g(`<path d="M1470 ${G} 1470 60 1540 ${G}z"/>`);
-    let rail = `<rect x="0" y="${G}" width="${W}" height="8"/><rect x="0" y="${G + 30}" width="${W}" height="6"/>`;
-    for (let x = 10; x < W; x += 26) rail += `<rect x="${x}" y="${G + 8}" width="7" height="22" rx="3"/>`;
-    return `<svg viewBox="0 -6 ${W} 306" fill="currentColor" aria-hidden="true"><g class="bg">${bg.join('')}</g>${lm.join('')}<g class="rail">${rail}</g></svg>`;
-  }
-  $$('.skyline').forEach(el => el.innerHTML = skylineSVG());
+  /* ---------- London skyline image (white on dark, black on light) ---------- */
+  $$('.skyline').forEach(el => el.innerHTML = `<img class="sky-img" src="img/skyline-${el.classList.contains('ct-sky') ? 'k' : 'w'}.webp" alt="" aria-hidden="true">`);
 
   /* ---------- buttons: duplicate label for the roll effect ---------- */
   $$('.btn .bt').forEach(bt => { const t = bt.textContent.trim(); bt.innerHTML = `<span>${t}</span><span aria-hidden="true">${t}</span>`; });
@@ -135,17 +105,15 @@
   /* ---------- loader ---------- */
   function loader(done) {
     const num = $('#ldNum'), p = { v: 0 };
-    const lms = $$('.ld-sky .lm'), bgs = $$('.ld-sky .bg rect'), rail = $('.ld-sky .rail');
-    gsap.set(lms, { scaleY: 0, transformOrigin: '50% 100%' }); gsap.set(bgs, { scaleY: 0, transformOrigin: '50% 100%' }); gsap.set(rail, { opacity: 0 });
+    const sky = $('.ld-sky img');
+    gsap.set(sky, { clipPath: 'inset(100% 0 0 0)', y: 30 });
     gsap.set('.ld-cr', { y: -40, opacity: 0, scale: .6, rotation: -12 });
     gsap.set('.ld-m>*', { yPercent: 110 });
     let loaded = document.readyState === 'complete'; addEventListener('load', () => loaded = true, { once: true });
     const tl = gsap.timeline();
     tl.to('.ld-cr', { y: 0, opacity: 1, scale: 1, rotation: 0, duration: .8, ease: 'back.out(1.8)' }, .05)
       .to('.ld-m>*', { yPercent: 0, duration: .7, stagger: .1, ease: 'power4.out' }, .25)
-      .to(rail, { opacity: 1, duration: .3 }, .2)
-      .to(bgs, { scaleY: 1, duration: .6, stagger: { each: .004, from: 'random' }, ease: 'power3.out' }, .25)
-      .to(lms, { scaleY: 1, duration: .7, stagger: .05, ease: 'power4.out' }, .35)
+      .to(sky, { clipPath: 'inset(0% 0 0 0)', y: 0, duration: 1.1, ease: 'power4.out' }, .25)
       .to(p, { v: 100, duration: 1.3, ease: 'power1.inOut', onUpdate: () => num.textContent = Math.round(p.v) }, 0)
       .add(() => { if (loaded) return; tl.pause(); const go = () => tl.resume(); addEventListener('load', go, { once: true }); setTimeout(go, 1200); })
       .to('.ld-c', { y: -30, opacity: 0, duration: .45, ease: 'power3.in' }, '+=.05')
@@ -159,16 +127,15 @@
   /* ---------- hero intro ---------- */
   function heroIn() {
     if (lenis) lenis.start();
-    const lms = $$('#heroSky .lm'), bgs = $$('#heroSky .bg rect');
-    gsap.set(lms, { scaleY: 0, transformOrigin: '50% 100%' }); gsap.set(bgs, { scaleY: 0, transformOrigin: '50% 100%' });
+    const sky = $('#heroSky img');
+    gsap.set(sky, { clipPath: 'inset(100% 0 0 0)', y: 40 });
     const tl = gsap.timeline({ delay: .25, defaults: { ease: 'power4.out' } });
     tl.fromTo('.trailer', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.3, ease: 'power4.inOut' })
       .to('.h-title .ln>span', { y: 0, duration: 1.2, stagger: .1 }, .7)
       .fromTo('.hero .h-in', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, stagger: .07 }, .85)
       .fromTo('.t-pic', { clipPath: 'inset(100% 0 0 0 round 12px)', y: 40 }, { clipPath: 'inset(0% 0 0 0 round 12px)', y: 0, duration: 1.3 }, .9)
       .from('.t-pic img', { scale: 1.25, duration: 1.8, ease: 'power3.out' }, .9)
-      .to(bgs, { scaleY: 1, duration: .9, stagger: { each: .005, from: 'random' }, ease: 'power3.out' }, .8)
-      .to(lms, { scaleY: 1, duration: 1.1, stagger: .08 }, 1);
+      .to(sky, { clipPath: 'inset(0% 0 0 0)', y: 0, duration: 1.5, ease: 'power4.out' }, .8);
   }
 
   /* ---------- nav ---------- */
@@ -208,11 +175,10 @@
     const st = $('#stRow');
     gsap.fromTo(st, { x: () => innerWidth * .1 }, { x: () => -(st.scrollWidth - innerWidth * .9), ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true } });
     // contact skyline builds as you arrive
-    const fl = $$('#footSky .lm'), fb = $$('#footSky .bg rect');
-    gsap.set(fb, { scaleY: 0, transformOrigin: '50% 100%' }); gsap.set(fl, { scaleY: 0, transformOrigin: '50% 100%' });
+    const fsky = $('#footSky img');
+    gsap.set(fsky, { clipPath: 'inset(100% 0 0 0)', y: 40 });
     const ftl = gsap.timeline({ paused: true })
-      .to(fb, { scaleY: 1, duration: .9, stagger: { each: .005, from: 'random' }, ease: 'power3.out' })
-      .to(fl, { scaleY: 1, duration: 1.1, stagger: .08, ease: 'power4.out' }, .2);
+      .to(fsky, { clipPath: 'inset(0% 0 0 0)', y: 0, duration: 1.5, ease: 'power4.out' });
     ScrollTrigger.create({ trigger: '#footSky', start: 'top 92%', once: true, onEnter: () => ftl.play() });
   }
 
